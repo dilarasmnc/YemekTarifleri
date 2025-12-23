@@ -1,0 +1,72 @@
+@model YemekTarifleri.ViewModels.TarifEkleViewModel
+@{
+    var lang = Context.Session.GetString("lang") ?? "tr";
+    var adEtiketi = lang == "en" ? "Recipe Name" : "Tarif Adı";
+    var hataAd = lang == "en" ? "Recipe name is required." : "Tarif adı gereklidir.";
+    var hataMalzeme = lang == "en" ? "Ingredients are required." : "Malzeme bilgisi gereklidir.";
+    var hataTalimat = lang == "en" ? "Instructions are required." : "Talimat bilgisi gereklidir.";
+    var hataResim = lang == "en" ? "Image URL is required." : "Resim URL gereklidir.";
+    var hataKategori = lang == "en" ? "Category selection is required." : "Kategori seçimi zorunludur.";
+}
+
+<form asp-action="Create" method="post">
+    <!-- Tarif Adı -->
+    <div class="mb-3">
+        <label asp-for="Tarif.Ad" class="form-label">@adEtiketi</label>
+        <input asp-for="Tarif.Ad" class="form-control" />
+        @if (ViewData.ModelState.ContainsKey("Tarif.Ad") && ViewData.ModelState["Tarif.Ad"].Errors.Any())
+        {
+            <span class="text-danger">@hataAd</span>
+        }
+    </div>
+
+    <!-- Malzemeler -->
+    <div class="mb-3">
+        <label asp-for="OrijinalMalzeme" class="form-label">@(lang == "en" ? "Ingredients and Measures" : "Malzemeler ve Ölçüleri")</label>
+        <textarea asp-for="OrijinalMalzeme" class="form-control"></textarea>
+        @if (ViewData.ModelState.ContainsKey("OrijinalMalzeme") && ViewData.ModelState["OrijinalMalzeme"].Errors.Any())
+        {
+            <span class="text-danger">@hataMalzeme</span>
+        }
+    </div>
+
+    <!-- Talimatlar -->
+    <div class="mb-3">
+        <label asp-for="OrijinalTalimat" class="form-label">@(lang == "en" ? "Instructions" : "Yapılış")</label>
+        <textarea asp-for="OrijinalTalimat" class="form-control"></textarea>
+        @if (ViewData.ModelState.ContainsKey("OrijinalTalimat") && ViewData.ModelState["OrijinalTalimat"].Errors.Any())
+        {
+            <span class="text-danger">@hataTalimat</span>
+        }
+    </div>
+
+    <!-- Resim -->
+    <div class="mb-3">
+        <label asp-for="Tarif.ResimURL" class="form-label">@(lang == "en" ? "Image URL" : "Resim URL")</label>
+        <input asp-for="Tarif.ResimURL" class="form-control" />
+        @if (ViewData.ModelState.ContainsKey("Tarif.ResimURL") && ViewData.ModelState["Tarif.ResimURL"].Errors.Any())
+        {
+            <span class="text-danger">@hataResim</span>
+        }
+    </div>
+
+    <!-- Kategori -->
+    <div class="mb-3">
+        <label asp-for="SecilenKategori" class="form-label">@(lang == "en" ? "Category" : "Kategori")</label>
+        <select asp-for="SecilenKategori" class="form-select">
+            <option value="">@(lang == "en" ? "-- Select Category --" : "-- Kategori Seçin --")</option>
+            @foreach (var kategori in Model.Kategoriler)
+            {
+                <option value="@kategori.OrijinalKategori">🥘 @kategori.Ad</option>
+            }
+        </select>
+        @if (ViewData.ModelState.ContainsKey("SecilenKategori") && ViewData.ModelState["SecilenKategori"].Errors.Any())
+        {
+            <span class="text-danger">@hataKategori</span>
+        }
+    </div>
+
+    <!-- Butonlar -->
+    <button type="submit" class="btn btn-primary">@(lang == "en" ? "Save" : "Kaydet")</button>
+    <a href="/Tarif" class="btn btn-secondary">@(lang == "en" ? "Back" : "Geri Dön")</a>
+</form>

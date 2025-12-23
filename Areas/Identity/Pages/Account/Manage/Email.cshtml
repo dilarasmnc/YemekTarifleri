@@ -1,0 +1,56 @@
+﻿@page
+@model EmailModel
+@inject IHttpContextAccessor HttpContextAccessor
+
+@{
+    var lang = HttpContextAccessor.HttpContext?.Session.GetString("lang") ?? "tr";
+
+    string title = lang == "tr" ? "E-posta Yönetimi" : "Manage Email";
+    string verifiedText = lang == "tr" ? "✓ Onaylandı" : "✓ Verified";
+    string sendVerification = lang == "tr" ? "Doğrulama e-postası gönder" : "Send verification email";
+    string newEmailPlaceholder = lang == "tr" ? "Yeni e-posta adresinizi girin." : "Please enter your new email.";
+    string changeEmail = lang == "tr" ? "E-postayı değiştir" : "Change Email";
+    string currentEmailLabel = lang == "tr" ? "Mevcut E-posta" : "Current Email";
+    string newEmailLabel = lang == "tr" ? "Yeni E-posta" : "New Email";
+
+    ViewData["Title"] = title;
+    ViewData["ActivePage"] = ManageNavPages.Email;
+}
+
+<h3>@title</h3>
+<partial name="_StatusMessage" for="StatusMessage" />
+
+<div class="row">
+    <div class="col-md-6">
+        <form id="email-form" method="post">
+
+
+            @if (Model.IsEmailConfirmed)
+            {
+                <div class="form-floating mb-3 input-group">
+                    <input asp-for="Email" class="form-control" placeholder="@currentEmailLabel" disabled />
+                    <div class="input-group-append">
+                        <span class="h-100 input-group-text text-success font-weight-bold">@verifiedText</span>
+                    </div>
+                    <label class="form-label">@currentEmailLabel</label>
+                </div>
+            }
+            else
+            {
+                <div class="form-floating mb-3">
+                    <input asp-for="Email" class="form-control" placeholder="@currentEmailLabel" disabled />
+                    <label class="form-label">@currentEmailLabel</label>
+                    <button id="email-verification" type="submit" asp-page-handler="SendVerificationEmail" class="btn btn-link">@sendVerification</button>
+                </div>
+            }
+
+            <div class="form-floating mb-3">
+                <input asp-for="Input.NewEmail" class="form-control" autocomplete="email" aria-required="true" placeholder="@newEmailPlaceholder" />
+                <label class="form-label">@newEmailLabel</label>
+                <span asp-validation-for="Input.NewEmail" class="text-danger"></span>
+            </div>
+
+            <button id="change-email-button" type="submit" asp-page-handler="ChangeEmail" class="w-100 btn btn-lg btn-custom-red">@changeEmail</button>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,22 @@
+@model YemekTarifleri.Models.Tarif
+
+@{
+    var lang = Context.Session.GetString("lang") ?? "tr";
+
+    var baslik = lang == "en" ? "Delete Recipe" : "Tarifi Sil";
+    var onayMetni = lang == "en"
+        ? $"Are you sure? The recipe \"{Model.Ad}\" will be deleted."
+        : $"Emin misiniz? \"{Model.Ad}\" tarifi silinecek.";
+
+    var silButon = lang == "en" ? "Yes, Delete" : "Evet, Sil";
+    var vazgecButon = lang == "en" ? "Cancel" : "Vazgeç";
+}
+
+<h2 class="text-center text-danger">@baslik</h2>
+<p class="text-center">@onayMetni</p>
+
+<form method="post" asp-action="Delete">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">@silButon</button>
+    <a href="/Tarif" class="btn btn-secondary">@vazgecButon</a>
+</form>

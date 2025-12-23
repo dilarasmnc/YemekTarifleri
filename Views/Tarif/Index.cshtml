@@ -1,0 +1,191 @@
+﻿@model IEnumerable<(string Id, string Ad, string Kategori, string ImageUrl, string OlusturanKullaniciAdi, bool IsApiTarifi, bool IsFavori)>
+
+@{
+    var lang = Context.Session.GetString("lang") ?? "tr";
+    ViewData["Title"] = lang == "en" ? "Meal Recipes (API)" : "Yemek Tarifleri (API)";
+
+    var kategoriler = ViewBag.CevirilenKategoriler as List<(string Ad, string Resim, string OrijinalKategori, string Aciklama)>;
+    var aktifKategori = ViewBag.CurrentCategory as string ?? "";
+
+    var placeholder = lang == "en" ? "Search recipe..." : "Yemek Ara...";
+    var buttonText = lang == "en" ? "Search" : "Ara";
+    var kategoriBaslik = lang == "en" ? "Categories" : "Kategoriler";
+    var ekleyenMetni = lang == "en" ? "Added by:" : "Ekleyen:";
+    var detayMetni = lang == "en" ? "Detail" : "Detay";
+    var favoriButon = lang == "en" ? "Add to Favorites" : "Favorilere Ekle";
+    var tarifYokUyari = lang == "en" ? "No recipes found." : "Tarif bulunamadı.";
+    var anaBaslik = lang == "en" ? "Meal Recipes" : "Yemek Tarifleri";
+}
+
+<div class="d-flex justify-content-center mb-4">
+    <div class="input-group" style="width: 50%;">
+        <input type="text" id="searchBar" placeholder="@placeholder" class="form-control" />
+        <button type="button" class="btn btn-custom-red" id="searchBtn">
+            @buttonText
+        </button>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Kategori Sidebar -->
+    <div class="col-md-3">
+        <h5 class="mb-3"><i class="bi bi-list"></i> @kategoriBaslik</h5>
+
+        @if (kategoriler != null && kategoriler.Any())
+        {
+            <ul class="list-group">
+                @foreach (var kategori in kategoriler)
+                {
+                    var isActive = kategori.OrijinalKategori == aktifKategori ? "active" : "";
+                    <li class="list-group-item @isActive">
+                        <div class="d-flex align-items-center">
+                            <img src="@kategori.Resim" alt="@kategori.Ad" style="width: 40px; height: 40px; object-fit: cover;" class="rounded-circle me-2" />
+                            <a asp-action="Index" asp-route-category="@kategori.OrijinalKategori" class="text-decoration-none text-dark w-100 d-block">
+                                @kategori.Ad
+                            </a>
+                        </div>
+                    </li>
+                }
+            </ul>
+        }
+        else
+        {
+            <p>@(lang == "en" ? "Categories could not be loaded." : "Kategoriler yüklenemedi.")</p>
+        }
+    </div>
+
+    <!-- Yemek Kartları -->
+    <div class="col-md-9">
+        <h2 class="text-center mb-4">
+            <i class="bi bi-book"></i> @anaBaslik
+        </h2>
+
+        <div class="row">
+            @if (Model != null && Model.Any())
+            {
+                @foreach (var meal in Model)
+                {
+                    <div class="col-md-6 mb-4">
+                        <div class="card shadow-sm h-100">
+                            <img src="@meal.ImageUrl"
+                                 alt="@meal.Ad"
+                                 class="card-img-top"
+                                 style="height: 200px; object-fit: cover;" />
+
+                            <div class="card-body d-flex flex-column justify-content-between">
+                                <div>
+                                    <h5 class="card-title">@meal.Ad</h5>
+                                    <p class="card-text">
+                                        <strong>Kategori:</strong> @meal.Kategori <br />
+                                        <strong>@ekleyenMetni</strong> @(string.IsNullOrWhiteSpace(meal.OlusturanKullaniciAdi) ? "TheMealDB" : meal.OlusturanKullaniciAdi)
+                                    </p>
+                                </div>
+
+                                <div class="d-flex justify-content-between">
+                                    <a asp-action="TarifDetay" asp-route-id="@meal.Id" class="btn btn-info">
+                                        <i class="bi bi-info-circle"></i> @detayMetni
+                                    </a>
+
+                                    @if (meal.IsFavori)
+                                    {
+                                        <form asp-controller="Favori" asp-action="RemoveFavorite" method="post">
+                                            @if (meal.IsApiTarifi)
+                                            {
+                                                <input type="hidden" name="apiTarifId" value="@meal.Id" />
+                                            }
+                                            else
+                                            {
+                                                <input type="hidden" name="tarifId" value="@meal.Id" />
+                                            }
+                                            <button type="submit" class="btn btn-outline-danger">
+                                                <i class="bi bi-x-circle"></i> @(lang == "en" ? "Remove from Favorites" : "Favorilerden Kaldır")
+                                            </button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <form asp-controller="Favori" asp-action="AddToFavorites" method="post">
+                                            @if (meal.IsApiTarifi)
+                                            {
+                                                <input type="hidden" name="apiTarifId" value="@meal.Id" />
+                                                <input type="hidden" name="isApiTarifi" value="true" />
+                                            }
+                                            else
+                                            {
+                                                <input type="hidden" name="tarifId" value="@meal.Id" />
+                                                <input type="hidden" name="isApiTarifi" value="false" />
+                                            }
+                                            <button type="submit" class="btn btn-outline-success">
+                                                <i class="bi bi-heart"></i> @(favoriButon)
+                                            </button>
+                                        </form>
+                                    }
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="alert alert-warning text-center">
+                    @tarifYokUyari
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <link rel="stylesheet" href="https://code.jquery.com/ui/1.13.0/themes/base/jquery-ui.css">
+    <script src="https://code.jquery.com/ui/1.13.0/jquery-ui.min.js"></script>
+
+    <script>
+        $(function () {
+            const lang = '@(Context.Session.GetString("lang") ?? "tr")';
+
+            $("#searchBar").autocomplete({
+                source: function (request, response) {
+                    if (request.term.length >= 2) {
+                        $.ajax({
+                            url: '/Tarif/SearchMeals',
+                            data: {
+                                query: request.term,
+                                lang: lang
+                            },
+                            success: function (data) {
+                                response(data);
+                            }
+                        });
+                    }
+                },
+                minLength: 2,
+                select: function (event, ui) {
+                    if (ui.item && ui.item.value) {
+                        window.location.href = '/Tarif/TarifDetay?id=' + ui.item.value;
+                    }
+                    return false;
+                }
+            });
+
+            $("#searchBar").on("keypress", function (e) {
+                if (e.which === 13) {
+                    const query = $("#searchBar").val().trim();
+                    if (query.length >= 2) {
+                        window.location.href = '/Tarif/TarifAramaSonuclari?kelime=' + encodeURIComponent(query);
+                    }
+                    e.preventDefault();
+                }
+            });
+
+            $("#searchBtn").on("click", function () {
+                const query = $("#searchBar").val().trim();
+                if (query.length >= 2) {
+                    window.location.href = '/Tarif/TarifAramaSonuclari?kelime=' + encodeURIComponent(query);
+                }
+            });
+        });
+    </script>
+}

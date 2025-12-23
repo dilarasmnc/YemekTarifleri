@@ -1,0 +1,107 @@
+@model (List<YemekTarifleri.Models.Tarif> KullaniciTarifler, List<(string Id, string Ad, string Kategori, string Resim)> ApiTarifler)
+
+@{
+    var lang = Context.Session.GetString("lang") ?? "tr";
+
+    ViewData["Title"] = lang == "en" ? "Recipe Management" : "Tarif Yönetimi";
+    var sayfaBaslik = lang == "en" ? "📜 Recipe Management" : "📜 Tarif Yönetimi";
+    var kullaniciBaslik = lang == "en" ? "👤 User Recipes" : "👤 Kullanıcı Tarifleri";
+    var apiBaslik = lang == "en" ? "🌐 API Recipes" : "🌐 API Tarifleri";
+
+    var baslikAd = lang == "en" ? "Name" : "Ad";
+    var baslikOlusturan = lang == "en" ? "Created By" : "Oluşturan";
+    var baslikIslem = lang == "en" ? "Actions" : "İşlemler";
+    var detayBtn = lang == "en" ? "📜 Details" : "📜 Detay";
+    var silBtn = lang == "en" ? "🗑️ Delete" : "🗑️ Sil";
+    var kategoriBaslik = lang == "en" ? "Category" : "Kategori";
+    var resimBaslik = lang == "en" ? "Image" : "Resim";
+    var bosMesajKullanici = lang == "en" ? "No user recipes found." : "Kullanıcıya ait tarif bulunamadı.";
+    var bosMesajApi = lang == "en" ? "No API recipes found." : "API'den gelen tarif bulunamadı.";
+}
+
+<div class="container mt-4">
+    <h2>@sayfaBaslik</h2>
+
+    <!-- 👤 Kullanıcı Tarifleri -->
+    <h4 class="mt-4">@kullaniciBaslik</h4>
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>@baslikAd</th>
+                <th>@kategoriBaslik</th>
+                <th>@resimBaslik</th>
+                <th>@baslikOlusturan</th>
+                <th>@baslikIslem</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.KullaniciTarifler.Any())
+            {
+                foreach (var tarif in Model.KullaniciTarifler)
+                {
+                    <tr>
+                        <td>@tarif.Ad</td>
+                        <td>@tarif.CevirilenKategori</td>
+                        <td>
+                            <img src="@tarif.ResimURL" alt="@tarif.Ad" width="100" class="img-thumbnail" />
+                        </td>
+                        <td>@tarif.OlusturanKullaniciAdi</td>
+                        <td>
+                            <a asp-controller="Tarif" asp-action="Details" asp-route-id="@tarif.Id" class="btn btn-info btn-sm">
+                                <i class="bi bi-info-circle"></i> @detayBtn
+                            </a>
+
+                            <a href="/Admin/TarifSil/@tarif.Id" class="btn btn-danger btn-sm">
+                                <i class="bi bi-trash"></i> @silBtn
+                            </a>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="5" class="text-center text-muted">@bosMesajKullanici</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+
+    <!-- 🌐 API Tarifleri -->
+    <h4 class="mt-5">@apiBaslik</h4>
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>@baslikAd</th>
+                <th>@kategoriBaslik</th>
+                <th>@resimBaslik</th>
+                <th>@baslikIslem</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.ApiTarifler.Any())
+            {
+                @foreach (var tarif in Model.ApiTarifler)
+                {
+                    <tr>
+                        <td>@tarif.Ad</td>
+                        <td>@tarif.Kategori</td>
+                        <td><img src="@tarif.Resim" alt="Resim" width="100" class="img-thumbnail" /></td>
+                        <td>
+                            <a href="/Tarif/TarifDetay?id=@tarif.Id" class="btn btn-info btn-sm">
+                                <i class="bi bi-info-circle"></i> @detayBtn
+                            </a>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="4" class="text-center text-muted">@bosMesajApi</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

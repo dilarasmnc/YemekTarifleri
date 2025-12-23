@@ -1,0 +1,291 @@
+﻿html {
+    font-size: 14px;
+}
+
+@media (min-width: 768px) {
+    html {
+        font-size: 16px;
+    }
+}
+
+.btn:focus,
+.btn:active:focus,
+.btn-link.nav-link:focus,
+.form-control:focus,
+.form-check-input:focus {
+    box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+html {
+    position: relative;
+    min-height: 100%;
+}
+
+body {
+    margin-bottom: 60px;
+}
+
+.form-floating > .form-control-plaintext::placeholder,
+.form-floating > .form-control::placeholder {
+    color: var(--bs-secondary-color);
+    text-align: end;
+}
+
+.form-floating > .form-control-plaintext:focus::placeholder,
+.form-floating > .form-control:focus::placeholder {
+    text-align: start;
+}
+.list-group-item {
+    transition: background-color 0.3s, color 0.3s;
+}
+.list-group-item.active {
+    background-color: #800000;
+    border-color: #800000;
+    color: #fff;
+}
+.list-group-item:hover {
+    background-color: #800000;
+    border-color: #800000;
+    color: #fff;   
+}
+.list-group-item.active *,
+.list-group-item:hover * {
+    color: #fff !important;
+}
+
+/* 🌙 DARK MODE UYUMLULUKLARI */
+body.dark-mode {
+    background-color: #1e1e1e;
+    color: #e0e0e0;
+}
+
+/* Kartlar */
+body.dark-mode .card {
+    background-color: #2d2d2d;
+    color: #e0e0e0;
+    border: 1px solid #444;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Kategori yazı rengi */
+body.dark-mode .list-group-item {
+    background-color: #2d2d2d;
+    color: #e0e0e0 !important;
+    border-color: #444;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Hover etkisi: doğrudan list item üzerinde */
+body.dark-mode .list-group-item:hover {
+    background-color: #800000;
+    color: #ffffff !important;
+
+}
+
+/* Aktif kategori */
+body.dark-mode .list-group-item.active {
+    background-color: #800000;
+    color: #fff !important;
+    border-color: #800000;
+}
+body.dark-mode .list-group-item,
+body.dark-mode .list-group-item a,
+body.dark-mode .list-group-item span {
+   color: #e0e0e0 !important;
+}
+
+/* Butonlar (genel) */
+body.dark-mode .btn {
+    background-color: #3a3a3a;
+    color: #e0e0e0;
+    border: 1px solid #666;
+    transition: background-color 0.3s, color 0.3s;
+}
+
+body.dark-mode .btn:hover {
+    background-color: #555;
+    color: #fff;
+    border-color: #888;
+}
+
+/* Birincil buton */
+body.dark-mode .btn-primary {
+    background-color: #0077cc;
+    border-color: #005fa3;
+    color: #fff;
+
+}
+body.dark-mode .btn-primary:hover {
+    background-color: #005fa3;
+    border-color: #004080;
+
+}
+body.dark-mode #password-rules {
+    background-color: #2d2d2d !important;
+    color: #e0e0e0;
+    border: 1px solid #444;
+
+}
+body.dark-mode .talimatlar {
+    background-color: #2d2d2d !important;
+    color: #e0e0e0;
+    border: 1px solid #444;
+}
+/* management dark mode*/
+body.dark-mode .manage-nav .nav-link {
+    background-color: #2d2d2d;
+    color: #e0e0e0;
+    border: 1px solid #444;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+body.dark-mode .manage-nav .nav-link:hover {
+    background-color: #800000;
+    color: #ffffff !important;
+
+}
+body.dark-mode .manage-nav .nav-link.active {
+    background-color: #800000;
+    color: #fff !important;
+    border-color: #800000;
+
+}
+/* admin dark mod */
+/* Kullanıcı yönetimi tablosu */
+body.dark-mode table.table-striped tbody tr,
+body.dark-mode table.table-striped tbody tr td {
+    background-color: #2d2d2d !important;
+    color: #e0e0e0 !important;
+    border-color: #444 !important;
+}
+
+/* satır rengi */
+body.dark-mode table.table-striped tbody tr:nth-of-type(even),
+body.dark-mode table.table-striped tbody tr:nth-of-type(even) td {
+    background-color: #262626 !important;
+}
+
+/* dark mode hover efekti */
+body.dark-mode table.table-striped tbody tr:hover,
+body.dark-mode table.table-striped tbody tr:hover td {
+    background-color: #800000 !important;
+    color: #ffffff !important;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+/* narmol hover efekti */
+table.table-striped tbody tr:hover,
+table.table-striped tbody tr:hover td {
+    background-color: #800000 !important;
+    color: #ffffff !important;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+.text-secondary {
+    color: #3399ff !important; 
+}
+/* Tarif Yönetimi tabloları için dark mode zorlamalı stil */
+body.dark-mode table.table-bordered {
+    background-color: #2d2d2d !important;
+    color: #e0e0e0 !important;
+    border-color: #444 !important;
+}
+
+body.dark-mode table.table-bordered tbody,
+body.dark-mode table.table-bordered tbody tr,
+body.dark-mode table.table-bordered tbody td {
+    background-color: #2d2d2d !important;
+    color: #e0e0e0 !important;
+    border-color: #444 !important;
+}
+
+body.dark-mode table.table-bordered tbody tr:nth-of-type(even),
+body.dark-mode table.table-bordered tbody tr:nth-of-type(even) td {
+    background-color: #262626 !important;
+}
+
+/* dark mode hover efekti */
+body.dark-mode table.table-bordered tbody tr:hover,
+body.dark-mode table.table-bordered tbody tr:hover td {
+    background-color: #800000 !important;
+    color: #ffffff !important;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+/* normal hover efekti */
+table.table-bordered tbody tr:hover,
+table.table-bordered tbody tr:hover td {
+    background-color: #800000 !important;
+    color: #ffffff !important;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+/* Başlıklar */
+body.dark-mode table.table-bordered thead th {
+    background-color: #1f1f1f !important;
+    color: #ffffff !important;
+    border-color: #444 !important;
+}
+
+/* Resim kenarlığı uyumu */
+body.dark-mode .img-thumbnail {
+    background-color: #2d2d2d !important;
+    border: 1px solid #555 !important;
+}
+
+
+
+/* button color */
+.btn-custom-red {
+    background-color: #800000 !important;
+    color: #fff !important;
+    border: none;
+    transition: background-color 0.3s ease;
+}
+
+.btn-custom-red:hover {
+    background-color: #a00000 !important;
+    color: #fff !important;
+
+}
+/* fav button color */
+.btn-outline-success {
+    background-color: #198754 ;
+    color: #fff !important;
+    border: none;
+    transition: background-color 0.3s ease;
+}
+.btn-outline-success:hover {
+    background-color: #198754 !important;
+    color: #fff !important;
+
+}
+
+html,
+body {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+}
+body{
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+    margin-bottom: 0;
+}
+footer {
+    background-color: #0c0453;
+    color: #ffffff;
+    text-align: center;
+    padding: 100px;
+    height: 1000px; /* Footer için sabit bir yükseklik belirliyoruz */
+    margin-top: auto; /* Footer'ı sayfanın altına itmek için kullanılır */
+}
+footer a{
+    color: #fff;
+    text-decoration: none;
+}
+footer a:hover{
+    text-decoration: underline;
+}
+.container {
+    padding-bottom: 0 !important; /* Alt boşluğu sıfırlıyoruz */
+}
+
+

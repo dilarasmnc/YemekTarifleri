@@ -1,0 +1,42 @@
+﻿@model List<(string Ad, string Resim, string OrijinalKategori, string Aciklama)>
+
+@{
+    ViewData["Title"] = "Kategoriler";
+
+    // Dil kontrolü (Session'dan)
+    var dil = Context.Session.GetString("lang") ?? "tr";
+
+    // Başlıklar isteğe bağlı çevirilebilir:
+    var sayfaBaslik = dil == "en" ? "Categories" : "Kategoriler";
+    var buttonText = dil == "en" ? "See Recipes" : "Tarifleri Gör";
+    var yuklenemediMesaj = dil == "en" ? "Categories could not be loaded." : "Kategoriler yüklenemedi.";
+}
+
+<h2 class="mb-4">@sayfaBaslik</h2>
+
+@if (Model == null || !Model.Any())
+{
+    <p>@yuklenemediMesaj</p>
+}
+else
+{
+    <div class="row">
+        @foreach (var kategori in Model)
+        {
+            <div class="col-md-4 mb-4">
+                <div class="card shadow-sm h-100">
+                    <img src="@kategori.Resim" class="card-img-top" alt="@kategori.Ad" style="height: 200px; object-fit: cover;" />
+                    <div class="card-body d-flex flex-column justify-content-between">
+                        <div>
+                            <h5 class="card-title">@kategori.Ad</h5>
+                            <p class="card-text">@kategori.Aciklama.Substring(0, Math.Min(120, kategori.Aciklama.Length))...</p>
+                        </div>
+                        <a asp-action="Index" asp-route-category="@kategori.OrijinalKategori" class="btn btn-primary mt-2">
+                            @buttonText
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

@@ -1,0 +1,7 @@
+# .dockerignore
+bin/
+obj/
+.vscode/
+*.user
+*.suo
+*.db

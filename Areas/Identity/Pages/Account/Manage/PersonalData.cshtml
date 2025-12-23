@@ -1,0 +1,41 @@
+﻿@page
+@model PersonalDataModel
+@inject IHttpContextAccessor HttpContextAccessor
+
+@{
+    var lang = HttpContextAccessor.HttpContext?.Session.GetString("lang") ?? "tr";
+
+    ViewData["Title"] = lang == "tr" ? "Kişisel Veriler" : "Personal Data";
+    ViewData["ActivePage"] = ManageNavPages.PersonalData;
+
+    string heading = lang == "tr" ? "Kişisel Verileriniz" : "Your Personal Data";
+    string info1 = lang == "tr"
+        ? "Hesabınız, bize verdiğiniz kişisel verileri içermektedir. Bu sayfa, bu verileri indirmenizi veya silmenizi sağlar."
+        : "Your account contains personal data that you have given us. This page allows you to download or delete that data.";
+    string warning = lang == "tr"
+        ? "Bu verileri silmek hesabınızı kalıcı olarak kaldıracaktır ve bu işlem geri alınamaz."
+        : "Deleting this data will permanently remove your account, and this cannot be recovered.";
+    string download = lang == "tr" ? "Verileri İndir" : "Download";
+    string delete = lang == "tr" ? "Hesabı Sil" : "Delete";
+}
+
+<h3>@heading</h3>
+
+<div class="row">
+    <div class="col-md-6">
+        <p>@info1</p>
+        <p>
+            <strong>@warning</strong>
+        </p>
+        <form id="download-data" asp-page="DownloadPersonalData" method="post">
+            <button class="btn btn-primary" type="submit">@download</button>
+        </form>
+        <p>
+            <a id="delete" asp-page="DeletePersonalData" class="btn btn-danger">@delete</a>
+        </p>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

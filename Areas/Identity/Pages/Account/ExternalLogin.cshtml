@@ -1,0 +1,44 @@
+﻿@page
+@model ExternalLoginModel
+@inject IHttpContextAccessor HttpContextAccessor
+
+@{
+    var lang = (HttpContextAccessor.HttpContext?.Session.GetString("lang") ?? "tr").ToLower();
+
+    string title = lang == "tr" ? "Kayıt Ol" : "Register";
+    string subTitle = lang == "tr"
+        ? $"Hesabınızı {Model.ProviderDisplayName} ile ilişkilendirin."
+        : $"Associate your {Model.ProviderDisplayName} account.";
+    string description = lang == "tr"
+        ? $"<strong>{Model.ProviderDisplayName}</strong> ile başarılı bir şekilde giriş yaptınız. Lütfen aşağıya bu site için bir e-posta adresi girin ve giriş işlemini tamamlamak için 'Kayıt Ol' butonuna tıklayın."
+        : $"You've successfully authenticated with <strong>{Model.ProviderDisplayName}</strong>. Please enter an email address for this site below and click the Register button to finish logging in.";
+    string registerButton = lang == "tr" ? "Kayıt Ol" : "Register";
+
+    ViewData["Title"] = title;
+}
+
+<h1>@title</h1>
+<h2 id="external-login-title">@subTitle</h2>
+<hr />
+
+<p id="external-login-description" class="text-info">
+    @Html.Raw(description)
+</p>
+
+<div class="row">
+    <div class="col-md-4">
+        <form asp-page-handler="Confirmation" asp-route-returnUrl="@Model.ReturnUrl" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+            <div class="form-floating mb-3">
+                <input asp-for="Input.Email" class="form-control" autocomplete="email" placeholder="Email adresinizi girin." />
+                <label asp-for="Input.Email" class="form-label">E-posta</label>
+                <span asp-validation-for="Input.Email" class="text-danger"></span>
+            </div>
+            <button type="submit" class="w-100 btn btn-lg btn-primary">@registerButton</button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

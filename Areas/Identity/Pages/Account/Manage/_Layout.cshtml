@@ -1,0 +1,35 @@
+﻿@inject IHttpContextAccessor HttpContextAccessor
+
+@{
+    var lang = HttpContextAccessor.HttpContext?.Session.GetString("lang") ?? "tr";
+    var mainTitle = lang == "en" ? "Manage your account" : "Hesabını Yönet";
+    var subTitle = lang == "en" ? "Change your account settings" : "Hesap ayarlarını değiştir";
+
+    if (ViewData.TryGetValue("ParentLayout", out var parentLayout) && parentLayout != null)
+    {
+        Layout = parentLayout.ToString();
+    }
+    else
+    {
+        Layout = "/Areas/Identity/Pages/_Layout.cshtml";
+    }
+}
+
+<h1>@mainTitle</h1>
+
+<div>
+    <h2>@subTitle</h2>
+    <hr />
+    <div class="row">
+        <div class="col-md-3">
+            <partial name="_ManageNav" />
+        </div>
+        <div class="col-md-9">
+            @RenderBody()
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @RenderSection("Scripts", required: false)
+}

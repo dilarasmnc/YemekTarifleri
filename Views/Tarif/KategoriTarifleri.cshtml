@@ -1,0 +1,89 @@
+﻿@{
+    var dil = Context.Session.GetString("lang") ?? "tr";
+
+    ViewData["Title"] = dil == "en"
+        ? "Recipes in Selected Category"
+        : "Kategoriye Ait Tarifler";
+
+    var kategoriBaslik = ViewBag.CurrentCategory as string ?? "";
+    var ekleyenMetni = dil == "en" ? "Added by:" : "Ekleyen:";
+    var detayMetni = dil == "en" ? "Detail" : "Detay";
+    var favoriMetni = dil == "en" ? "Add to Favorites" : "Favorilere Ekle";
+    var kategoriIcerikBaslik = dil == "en"
+        ? $"Recipes in category: {kategoriBaslik}"
+        : $"{kategoriBaslik} Kategorisindeki Tarifler";
+}
+
+<h2>@kategoriIcerikBaslik</h2>
+
+<div class="row">
+    @foreach (var meal in Model.EnumerateArray())
+    {
+        var id = meal.GetProperty("idMeal").GetString();
+        var ad = meal.GetProperty("strMeal").GetString();
+        var resim = meal.GetProperty("strMealThumb").GetString();
+
+        <div class="col-md-12 mb-3">
+            <div class="card shadow-sm">
+                <div class="card-body d-flex align-items-center justify-content-between">
+                    <div class="d-flex align-items-center">
+                        <img src="@resim"
+                             alt="@ad"
+                             style="width: 100px; height: 100px; object-fit: cover;"
+                             class="rounded me-3" />
+
+                        <div>
+                            <h5 class="card-title mb-1">@ad</h5>
+                            <p class="card-text">
+                                <strong>Kategori:</strong> @kategoriBaslik <br />
+                                <strong>@ekleyenMetni</strong> TheMealDB API
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <a asp-action="TarifDetay" asp-route-id="@id" class="btn btn-info">
+                            <i class="bi bi-info-circle"></i> @detayMetni
+                        </a>
+
+                        <form method="post" asp-controller="Favori" asp-action="Ekle">
+                            <input type="hidden" name="ApiTarifId" value="@id" />
+                            <button class="btn btn-outline-success favori-ekle-btn"
+                                    data-id="@id"
+                                    data-isapi="true">
+                                <i class="bi bi-heart"></i> @favoriMetni
+                            </button>
+
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+@section Scripts {
+<script>
+    $(document).ready(function () {
+        $('.favori-ekle-btn').click(function (e) {
+            e.preventDefault();
+
+            const btn = $(this);
+            const id = btn.data('id');
+            const isApi = btn.data('isapi');
+
+            $.ajax({
+                url: '/Favori/AddFavorite',
+                type: 'POST',
+                data: { id: id, isApi: isApi },
+                success: function () {
+                    btn.prop('disabled', true).removeClass("btn-outline-success").addClass("btn-success")
+                       .html('<i class="bi bi-check-circle"></i> ✔');
+                },
+                error: function () {
+                    alert("Favorilere eklenirken bir hata oluştu.");
+                }
+            });
+        });
+    });
+</script>
+}

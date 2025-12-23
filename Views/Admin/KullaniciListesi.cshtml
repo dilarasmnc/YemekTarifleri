@@ -1,0 +1,70 @@
+@model List<Microsoft.AspNetCore.Identity.IdentityUser>
+
+@inject Microsoft.AspNetCore.Identity.UserManager<Microsoft.AspNetCore.Identity.IdentityUser> UserManager
+@inject Microsoft.AspNetCore.Identity.RoleManager<Microsoft.AspNetCore.Identity.IdentityRole> RoleManager
+
+@{
+    var lang = Context.Session.GetString("lang") ?? "tr";
+
+    ViewData["Title"] = lang == "en" ? "User Management" : "Kullanıcı Yönetimi";
+    var sayfaBaslik = lang == "en" ? "👤 User Management" : "👤 Kullanıcı Yönetimi";
+    var baslikEmail = lang == "en" ? "Email" : "E-posta";
+    var baslikName = lang == "en" ? "User Name" : "Kullanıcı Adı";
+    var baslikRol = lang == "en" ? "Role" : "Rol";
+    var baslikIslem = lang == "en" ? "Actions" : "İşlemler";
+    var adminEtiketi = lang == "en" ? "⭐ Admin" : "⭐ Admin";
+    var kullaniciEtiketi = lang == "en" ? "User" : "Kullanıcı";
+    var adminYapBtn = lang == "en" ? "⭐ Promote to Admin" : "⭐ Admin Yap";
+    var adminKaldirBtn = lang == "en" ? "⬇️ Revoke Admin" : "⬇️ Adminliği Kaldır";
+    var silBtn = lang == "en" ? "🗑️ Delete" : "🗑️ Sil";
+}
+
+<div class="container mt-4">
+    <h2>@sayfaBaslik</h2>
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>@baslikEmail</th>
+                <th>@baslikName</th>
+                <th>@baslikRol</th>
+                <th>@baslikIslem</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var kullanici in Model)
+            {
+                var roller = await UserManager.GetRolesAsync(kullanici);
+                var isAdmin = roller.Contains("Admin");
+
+                <tr>
+                    <td>@kullanici.Email</td>
+                    <td>@kullanici.UserName</td>
+                    <td>
+                        @if (isAdmin)
+                        {
+                            <span class="text-warning">@adminEtiketi</span>
+                        }
+                        else
+                        {
+                            <span class="text-secondary">@kullaniciEtiketi</span>
+                        }
+                    </td>
+                    <td>
+                        @if (isAdmin)
+                        {
+                            <a href="/Admin/AdminKaldir/@kullanici.Id" class="btn btn-outline-danger btn-sm">@adminKaldirBtn</a>
+                        }
+                        else
+                        {
+                            <a href="/Admin/AdminYap/@kullanici.Id" class="btn btn-warning btn-sm">@adminYapBtn</a>
+                            <a href="/Admin/KullaniciSil/@kullanici.Id" class="btn btn-danger btn-sm">@silBtn</a>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+}

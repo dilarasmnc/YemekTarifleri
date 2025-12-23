@@ -1,0 +1,37 @@
+﻿@page
+@model ShowRecoveryCodesModel
+@inject IHttpContextAccessor HttpContextAccessor
+
+@{
+    var lang = HttpContextAccessor.HttpContext?.Session.GetString("lang") ?? "tr";
+
+    ViewData["Title"] = lang == "tr" ? "Kurtarma Kodları" : "Recovery codes";
+    ViewData["ActivePage"] = "TwoFactorAuthentication";
+
+    string heading = lang == "tr" ? "Kurtarma Kodları" : "Recovery Codes";
+    string warning1 = lang == "tr" ? "Bu kodları güvenli bir yerde saklayın." : "Put these codes in a safe place.";
+    string warning2 = lang == "tr"
+        ? "Cihazınızı kaybederseniz ve bu kurtarma kodlarına sahip değilseniz, hesabınıza erişiminizi kaybedersiniz."
+        : "If you lose your device and don't have the recovery codes you will lose access to your account.";
+}
+
+<partial name="_StatusMessage" for="StatusMessage" />
+<h3>@heading</h3>
+<div class="alert alert-warning" role="alert">
+    <p><strong>@warning1</strong></p>
+    <p>@warning2</p>
+</div>
+<div class="row">
+    <div class="col-md-12">
+        @for (var row = 0; row < Model.RecoveryCodes.Length; row += 2)
+        {
+            <code class="recovery-code">@Model.RecoveryCodes[row]</code>
+
+            <text>&nbsp;</text>
+
+            <code class="recovery-code">@Model.RecoveryCodes[row + 1]</code>
+
+            <br />
+        }
+    </div>
+</div>

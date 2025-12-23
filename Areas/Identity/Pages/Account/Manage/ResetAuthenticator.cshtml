@@ -1,0 +1,34 @@
+﻿@page
+@model ResetAuthenticatorModel
+@inject IHttpContextAccessor HttpContextAccessor
+
+@{
+    var lang = HttpContextAccessor.HttpContext?.Session.GetString("lang") ?? "tr";
+
+    ViewData["Title"] = lang == "tr" ? "Doğrulayıcı Anahtarını Sıfırla" : "Reset authenticator key";
+    ViewData["ActivePage"] = ManageNavPages.TwoFactorAuthentication;
+
+    string heading = lang == "tr" ? "Doğrulayıcı Anahtarını Sıfırla" : "Reset Authenticator Key";
+    string warningTitle = lang == "tr"
+        ? "Doğrulayıcı anahtarınızı sıfırlarsanız, uygulamanız yeniden yapılandırılana kadar çalışmaz."
+        : "If you reset your authenticator key your authenticator app will not work until you reconfigure it.";
+    string warningDescription = lang == "tr"
+        ? "Bu işlem, uygulamanız doğrulanana kadar 2FA'yı devre dışı bırakır. Yapılandırmayı tamamlamazsanız hesabınıza erişimi kaybedebilirsiniz."
+        : "This process disables 2FA until you verify your authenticator app. If you do not complete your authenticator app configuration you may lose access to your account.";
+    string buttonText = lang == "tr" ? "Doğrulayıcıyı Sıfırla" : "Reset authenticator key";
+}
+
+<partial name="_StatusMessage" for="StatusMessage" />
+<h3>@heading</h3>
+<div class="alert alert-warning" role="alert">
+    <p>
+        <span class="glyphicon glyphicon-warning-sign"></span>
+        <strong>@warningTitle</strong>
+    </p>
+    <p>@warningDescription</p>
+</div>
+<div>
+    <form id="reset-authenticator-form" method="post">
+        <button id="reset-authenticator-button" class="btn btn-danger" type="submit">@buttonText</button>
+    </form>
+</div>

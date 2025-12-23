@@ -1,0 +1,57 @@
+# ===============================
+# ASP.NET Core / .NET
+# ===============================
+
+# Build outputs
+/bin/
+/obj/
+/out/
+
+# User-specific files
+*.csproj.user
+.vs/
+
+# App settings (development only)
+appsettings.Development.json
+appsettings.json
+
+# Logs & temp
+*.log
+*.tmp
+
+# OS files
+Thumbs.db
+.DS_Store
+
+# IDEs
+.vscode/
+.idea/
+
+# ===============================
+# Publish / Runtime artifacts
+# ===============================
+*.exe
+*.dll
+*.pdb
+*.deps.json
+*.runtimeconfig.json
+
+# ===============================
+# NuGet
+# ===============================
+project.assets.json
+project.nuget.cache
+*.nuget.dgspec.json
+*.nuget.g.props
+*.nuget.g.targets
+
+# ===============================
+# Publish Profiles
+# ===============================
+/Properties/PublishProfiles/
+/Properties/ServiceDependencies/
+
+# ===============================
+# Scaffolding
+# ===============================
+ScaffoldingReadMe.txt

@@ -1,0 +1,19 @@
+﻿@page
+@model DownloadPersonalDataModel
+@inject IHttpContextAccessor HttpContextAccessor
+
+@{
+    var lang = HttpContextAccessor.HttpContext?.Session.GetString("lang") ?? "tr";
+
+    string title = lang == "tr" ? "Verilerinizi İndirin" : "Download Your Data";
+
+    ViewData["Title"] = title;
+    ViewData["ActivePage"] = ManageNavPages.PersonalData;
+}
+
+<h3>@title</h3>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+

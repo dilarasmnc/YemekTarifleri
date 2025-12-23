@@ -1,0 +1,17 @@
+﻿@page
+@model LockoutModel
+@inject IHttpContextAccessor HttpContextAccessor
+
+@{
+    var lang = HttpContextAccessor.HttpContext?.Session.GetString("lang") ?? "tr";
+
+    string title = lang == "tr" ? "Hesap Kilitlendi" : "Locked out";
+    string message = lang == "tr" ? "Bu hesap kilitlendi, lütfen daha sonra tekrar deneyin." : "This account has been locked out, please try again later.";
+
+    ViewData["Title"] = title;
+}
+
+<header>
+    <h1 class="text-danger">@title</h1>
+    <p class="text-danger">@message</p>
+</header>

@@ -1,0 +1,55 @@
+@model YemekTarifleri.Models.Tarif
+
+@{
+    var lang = Context.Session.GetString("lang") ?? "tr";
+
+    ViewData["Title"] = lang == "en" ? "Edit Recipe" : "Tarif Düzenle";
+
+    var baslik = lang == "en" ? "Edit Recipe" : "Tarifi Düzenle";
+    var adEtiketi = lang == "en" ? "Recipe Name" : "Tarif Adı";
+    var malzemeEtiketi = lang == "en" ? "Ingredients" : "Malzemeler";
+    var yapilisEtiketi = lang == "en" ? "Instructions" : "Yapılış";
+    var resimEtiketi = lang == "en" ? "Image URL" : "Resim URL";
+    var kaydetButon = lang == "en" ? "Save" : "Kaydet";
+    var iptalButon = lang == "en" ? "Cancel" : "İptal";
+
+    var malzemeler = lang == "en" ? Model.OrijinalMalzemelerEN : Model.OrijinalMalzemelerTR;
+    var talimatlar = lang == "en" ? Model.OrijinalTalimatlarEN : Model.OrijinalTalimatlarTR;
+}
+
+<h2 class="mt-3">@baslik</h2>
+
+<form asp-action="Edit" method="post">
+    <input type="hidden" asp-for="Id" />
+
+    <div class="mb-3">
+        <label asp-for="Ad" class="form-label">@adEtiketi</label>
+        <input asp-for="Ad" class="form-control" />
+        <span asp-validation-for="Ad" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">@malzemeEtiketi</label>
+        <textarea asp-for="@(lang == "tr" ? "OrijinalMalzemelerTR" : "OrijinalMalzemelerEN")" class="form-control"></textarea>
+
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">@yapilisEtiketi</label>
+        <textarea asp-for="@(lang == "tr" ? "OrijinalTalimatlarTR" : "OrijinalTalimatlarEN")" class="form-control"></textarea>
+
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="ResimURL" class="form-label">@resimEtiketi</label>
+        <input asp-for="ResimURL" class="form-control" />
+        <span asp-validation-for="ResimURL" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">@kaydetButon</button>
+    <a asp-action="Index" class="btn btn-secondary">@iptalButon</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

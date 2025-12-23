@@ -1,0 +1,92 @@
+﻿@page
+@using Microsoft.AspNetCore.Http.Features
+@model TwoFactorAuthenticationModel
+@inject IHttpContextAccessor HttpContextAccessor
+
+@{
+    var lang = HttpContextAccessor.HttpContext?.Session.GetString("lang") ?? "tr";
+    ViewData["Title"] = lang == "tr" ? "İki Faktörlü Kimlik Doğrulama (2FA)" : "Two-factor authentication (2FA)";
+    ViewData["ActivePage"] = ManageNavPages.TwoFactorAuthentication;
+
+    string noCodesLeft = lang == "tr" ? "Hiç kurtarma kodunuz kalmadı." : "You have no recovery codes left.";
+    string oneCodeLeft = lang == "tr" ? "1 adet kurtarma kodunuz kaldı." : "You have 1 recovery code left.";
+    string fewCodesLeft = lang == "tr" ? $"@Model.RecoveryCodesLeft adet kurtarma kodunuz kaldı." : $"You have @Model.RecoveryCodesLeft recovery codes left.";
+    string genNewCodes = lang == "tr" ? "Yeni kurtarma kodları oluşturmalısınız." : "You should generate a new set of recovery codes.";
+    string beforeLogin = lang == "tr" ? "Giriş yapmadan önce yeni bir kurtarma kodu oluşturmalısınız." : "You must generate a new set of recovery codes before you can log in with a recovery code.";
+
+    string forgetBrowser = lang == "tr" ? "Bu tarayıcıyı unut" : "Forget this browser";
+    string disable2fa = lang == "tr" ? "2FA'yı Devre Dışı Bırak" : "Disable 2FA";
+    string resetCodes = lang == "tr" ? "Kurtarma Kodlarını Sıfırla" : "Reset recovery codes";
+
+    string addAuthApp = lang == "tr" ? "Kimlik Doğrulayıcı Uygulama Ekle" : "Add authenticator app";
+    string setupAuthApp = lang == "tr" ? "Kimlik Doğrulayıcıyı Kur" : "Set up authenticator app";
+    string resetAuthApp = lang == "tr" ? "Kimlik Doğrulayıcıyı Sıfırla" : "Reset authenticator app";
+
+    string privacyNotAccepted = lang == "tr" ? "Gizlilik ve çerez politikası kabul edilmedi." : "Privacy and cookie policy have not been accepted.";
+    string mustAccept = lang == "tr" ? "İki faktörlü kimlik doğrulamasını etkinleştirmeden önce politikayı kabul etmelisiniz." : "You must accept the policy before you can enable two factor authentication.";
+}
+
+<partial name="_StatusMessage" for="StatusMessage" />
+<h3>@ViewData["Title"]</h3>
+
+@{
+    var consentFeature = HttpContext.Features.Get<ITrackingConsentFeature>();
+    if (consentFeature?.CanTrack ?? true)
+    {
+        if (Model.Is2faEnabled)
+        {
+            if (Model.RecoveryCodesLeft == 0)
+            {
+                <div class="alert alert-danger">
+                    <strong>@noCodesLeft</strong>
+                    <p>@beforeLogin <a asp-page="./GenerateRecoveryCodes">@resetCodes</a></p>
+                </div>
+            }
+            else if (Model.RecoveryCodesLeft == 1)
+            {
+                <div class="alert alert-danger">
+                    <strong>@oneCodeLeft</strong>
+                    <p><a asp-page="./GenerateRecoveryCodes">@resetCodes</a></p>
+                </div>
+            }
+            else if (Model.RecoveryCodesLeft <= 3)
+            {
+                <div class="alert alert-warning">
+                    <strong>@fewCodesLeft</strong>
+                    <p>@genNewCodes <a asp-page="./GenerateRecoveryCodes">@resetCodes</a></p>
+                </div>
+            }
+
+            if (Model.IsMachineRemembered)
+            {
+                <form method="post" style="display: inline-block">
+                    <button type="submit" class="btn btn-primary">@forgetBrowser</button>
+                </form>
+            }
+            <a asp-page="./Disable2fa" class="btn btn-primary">@disable2fa</a>
+            <a asp-page="./GenerateRecoveryCodes" class="btn btn-primary">@resetCodes</a>
+        }
+
+        <h4>Authenticator app</h4>
+        @if (!Model.HasAuthenticator)
+        {
+            <a id="enable-authenticator" asp-page="./EnableAuthenticator" class="btn btn-primary">@addAuthApp</a>
+        }
+        else
+        {
+            <a id="enable-authenticator" asp-page="./EnableAuthenticator" class="btn btn-primary">@setupAuthApp</a>
+            <a id="reset-authenticator" asp-page="./ResetAuthenticator" class="btn btn-primary">@resetAuthApp</a>
+        }
+    }
+    else
+    {
+        <div class="alert alert-danger">
+            <strong>@privacyNotAccepted</strong>
+            <p>@mustAccept</p>
+        </div>
+    }
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

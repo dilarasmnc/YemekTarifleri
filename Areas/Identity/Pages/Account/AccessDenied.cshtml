@@ -1,0 +1,17 @@
+﻿@page
+@model AccessDeniedModel
+@inject IHttpContextAccessor HttpContextAccessor
+
+@{
+    var lang = HttpContextAccessor.HttpContext?.Session.GetString("lang") ?? "tr";
+
+    string title = lang == "tr" ? "Erişim Reddedildi" : "Access denied";
+    string message = lang == "tr" ? "Bu kaynağa erişim izniniz yok." : "You do not have access to this resource.";
+
+    ViewData["Title"] = title;
+}
+
+<header>
+    <h1 class="text-danger">@title</h1>
+    <p class="text-danger">@message</p>
+</header>

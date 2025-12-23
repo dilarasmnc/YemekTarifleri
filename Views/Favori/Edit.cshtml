@@ -1,0 +1,55 @@
+@model YemekTarifleri.Models.FavoriTarif
+
+@{
+    Layout = null;
+    var lang = Context.Session.GetString("lang") ?? "tr";
+
+    var sayfaBaslik = lang == "en" ? "Edit Favorite Recipe" : "Favori Tarifi Düzenle";
+    var kullaniciEtiketi = lang == "en" ? "User ID" : "Kullanýcý ID";
+    var tarifEtiketi = lang == "en" ? "Recipe" : "Tarif";
+    var kaydetButon = lang == "en" ? "Save" : "Kaydet";
+    var geriDonLink = lang == "en" ? "Back to List" : "Listeye Dön";
+}
+
+<!DOCTYPE html>
+
+<html lang="@lang">
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <title>@sayfaBaslik</title>
+</head>
+<body>
+
+    <h4>@sayfaBaslik</h4>
+    <hr />
+    <div class="row">
+        <div class="col-md-4">
+            <form asp-action="Edit">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                <input type="hidden" asp-for="Id" />
+
+                <div class="form-group">
+                    <label asp-for="UserId" class="control-label">@kullaniciEtiketi</label>
+                    <input asp-for="UserId" class="form-control" />
+                    <span asp-validation-for="UserId" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="TarifId" class="control-label">@tarifEtiketi</label>
+                    <select asp-for="TarifId" class="form-control" asp-items="ViewBag.TarifId"></select>
+                    <span asp-validation-for="TarifId" class="text-danger"></span>
+                </div>
+
+                <div class="form-group mt-3">
+                    <input type="submit" value="@kaydetButon" class="btn btn-primary" />
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="mt-3">
+        <a asp-action="Index">@geriDonLink</a>
+    </div>
+
+</body>
+</html>

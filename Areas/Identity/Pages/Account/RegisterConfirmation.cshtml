@@ -1,0 +1,33 @@
+﻿@page
+@model RegisterConfirmationModel
+@inject IHttpContextAccessor HttpContextAccessor
+
+@{
+    var lang = HttpContextAccessor.HttpContext?.Session.GetString("lang") ?? "tr";
+
+    var title = lang == "tr" ? "Kayıt Onayı" : "Registration Confirmation";
+    var messageWithLink = lang == "tr"
+        ? "Bu uygulama test modunda olduğundan e-posta yerine bağlantı burada gösteriliyor: <a id='confirm-link' href='" + Model.EmailConfirmationUrl + "'>Hesabınızı onaylamak için buraya tıklayın</a>"
+        : "This app is running in test mode, so the confirmation link is shown here instead of sent via email: <a id='confirm-link' href='" + Model.EmailConfirmationUrl + "'>Click here to confirm your account</a>";
+
+    var messageWithoutLink = lang == "tr"
+        ? "Hesabınızı onaylamak için lütfen e-posta adresinize gönderilen bağlantıya tıklayın."
+        : "Please confirm your account by clicking the link sent to your email.";
+
+    ViewData["Title"] = title;
+}
+
+<h1 class="mb-3">@title</h1>
+
+@if (Model.DisplayConfirmAccountLink)
+{
+    <div class="alert alert-warning">
+        @Html.Raw(messageWithLink)
+    </div>
+}
+else
+{
+    <div class="alert alert-success">
+        @messageWithoutLink
+    </div>
+}

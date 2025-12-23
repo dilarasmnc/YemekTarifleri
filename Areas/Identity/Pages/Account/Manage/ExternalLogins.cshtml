@@ -1,0 +1,69 @@
+﻿@page
+@model ExternalLoginsModel
+@inject IHttpContextAccessor HttpContextAccessor
+
+@{
+    var lang = HttpContextAccessor.HttpContext?.Session.GetString("lang") ?? "tr";
+
+    ViewData["Title"] = lang == "tr" ? "Harici Girişleri Yönet" : "Manage your external logins";
+    ViewData["ActivePage"] = ManageNavPages.ExternalLogins;
+
+    string registeredLogins = lang == "tr" ? "Kayıtlı Girişler" : "Registered Logins";
+    string removeText = lang == "tr" ? "Kaldır" : "Remove";
+    string removeTitle = lang == "tr"
+        ? "Bu @login.ProviderDisplayName girişini hesabınızdan kaldırın"
+        : "Remove this @login.ProviderDisplayName login from your account";
+    string addAnother = lang == "tr" ? "Başka bir servisle giriş yapın." : "Add another service to log in.";
+    string loginWith = lang == "tr" ? "Hesabınızla giriş yapın:" : "Log in using your account:";
+}
+
+<partial name="_StatusMessage" for="StatusMessage" />
+
+@if (Model.CurrentLogins?.Count > 0)
+{
+    <h3>@registeredLogins</h3>
+    <table class="table">
+        <tbody>
+            @foreach (var login in Model.CurrentLogins)
+            {
+                <tr>
+                    <td id="@($"login-provider-{login.LoginProvider}")">@login.ProviderDisplayName</td>
+                    <td>
+                        @if (Model.ShowRemoveButton)
+                        {
+                            <form id="@($"remove-login-{login.LoginProvider}")" asp-page-handler="RemoveLogin" method="post">
+                                <div>
+                                    <input asp-for="@login.LoginProvider" name="LoginProvider" type="hidden" />
+                                    <input asp-for="@login.ProviderKey" name="ProviderKey" type="hidden" />
+                                    <button type="submit" class="btn btn-primary" title="@removeTitle">@removeText</button>
+                                </div>
+                            </form>
+                        }
+                        else
+                        {
+                            @: &nbsp;
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@if (Model.OtherLogins?.Count > 0)
+{
+    <h4>@addAnother</h4>
+    <hr />
+    <form id="link-login-form" asp-page-handler="LinkLogin" method="post" class="form-horizontal">
+        <div id="socialLoginList">
+            <p>
+                @foreach (var provider in Model.OtherLogins)
+                {
+                    <button id="@($"link-login-button-{provider.Name}")" type="submit" class="btn btn-primary" name="provider" value="@provider.Name" title="@($"{loginWith} {provider.DisplayName}")">
+                        @provider.DisplayName
+                    </button>
+                }
+            </p>
+        </div>
+    </form>
+}

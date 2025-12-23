@@ -1,0 +1,15 @@
+﻿@page
+@model ConfirmEmailChangeModel
+@inject IHttpContextAccessor HttpContextAccessor
+
+@{
+    var lang = HttpContextAccessor.HttpContext?.Session.GetString("lang") ?? "tr";
+
+    string title = lang == "tr" ? "E-posta Değişikliğini Onayla" : "Confirm email change";
+    string statusMessageTitle = lang == "tr" ? "Durum Mesajı" : "Status Message";
+
+    ViewData["Title"] = title;
+}
+
+<h1>@title</h1>
+<partial name="_StatusMessage" model="Model.StatusMessage" />

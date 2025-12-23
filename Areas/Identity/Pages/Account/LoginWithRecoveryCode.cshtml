@@ -1,0 +1,38 @@
+﻿@page
+@model LoginWithRecoveryCodeModel
+@inject IHttpContextAccessor HttpContextAccessor
+
+@{
+    var lang = (HttpContextAccessor.HttpContext?.Session.GetString("lang") ?? "tr").ToLower();
+
+    string title = lang == "tr" ? "Kurtarma Kodu Doğrulama" : "Recovery code verification";
+    string description = lang == "tr"
+        ? "Kurtarma kodu ile giriş yapmak istediniz. Bu giriş, kimlik doğrulama uygulama kodu girilene kadar hatırlanmayacaktır."
+        : "You have requested to log in with a recovery code. This login will not be remembered until you provide an authenticator app code at log in or disable 2FA and log in again.";
+    string placeholder = lang == "tr" ? "Kurtarma Kodu" : "Recovery Code";
+    string buttonText = lang == "tr" ? "Giriş Yap" : "Log in";
+
+    ViewData["Title"] = title;
+}
+
+<h1>@title</h1>
+<hr />
+<p>@description</p>
+
+<div class="row">
+    <div class="col-md-4">
+        <form method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+            <div class="form-floating mb-3">
+                <input asp-for="Input.RecoveryCode" class="form-control" autocomplete="off" placeholder="@placeholder" />
+                <label asp-for="Input.RecoveryCode" class="form-label">@placeholder</label>
+                <span asp-validation-for="Input.RecoveryCode" class="text-danger"></span>
+            </div>
+            <button type="submit" class="w-100 btn btn-lg btn-primary">@buttonText</button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

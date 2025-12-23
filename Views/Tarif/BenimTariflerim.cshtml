@@ -1,0 +1,105 @@
+@model List<YemekTarifleri.Models.Tarif>
+
+@{
+    var lang = Context.Session.GetString("lang") ?? "tr";
+
+    var baslik = lang == "en" ? "📜 My Recipes" : "📜 Benim Tariflerim";
+    var malzemeEtiketi = lang == "en" ? "Ingredients:" : "Malzemeler:";
+    var yapilisEtiketi = lang == "en" ? "Instructions:" : "Yapılış:";
+    var detayButon = lang == "en" ? "📜 Details" : "📜 Detay";
+    var duzenleButon = lang == "en" ? "✏️ Edit" : "✏️ Düzenle";
+    var silButon = lang == "en" ? "🗑️ Delete" : "🗑️ Sil";
+    var favoriButon = lang == "en" ? "❤️ Add to Favorites" : "❤️ Favorilere Ekle";
+    var bosMesaj = lang == "en"
+        ? "You haven't added any recipes yet. Click here to add one."
+        : "Henüz hiç tarif eklemediniz. Yeni tarif eklemek için buraya tıklayın.";
+}
+
+<h2>@baslik</h2>
+
+@if (Model.Any())
+{
+    <div class="row">
+        @foreach (var tarif in Model)
+        {
+            var ad = lang == "tr"
+            ? tarif.Ad ?? tarif.CevirilenAd
+            : tarif.CevirilenAd ?? tarif.Ad;
+
+            var malzeme = lang == "tr"
+            ? tarif.OrijinalMalzemelerTR ?? tarif.CevirilenMalzemelerTR ?? "-"
+            : tarif.OrijinalMalzemelerEN ?? tarif.CevirilenMalzemelerEN ?? "-";
+
+            var yapilis = lang == "tr"
+            ? tarif.OrijinalTalimatlarTR ?? tarif.CevirilenTalimatlarTR ?? "-"
+            : tarif.OrijinalTalimatlarEN ?? tarif.CevirilenTalimatlarEN ?? "-";
+
+            <div class="col-md-12 mb-3">
+                <div class="card shadow">
+                    <div class="row g-0">
+                        <!-- Tarif Resmi -->
+                        <div class="col-md-4">
+                            <img src="@tarif.ResimURL" class="img-fluid rounded-start" alt="@ad" style="height: 200px; width: 100%; object-fit: cover;">
+                        </div>
+
+                        <!-- Tarif Bilgileri -->
+                        <div class="col-md-8">
+                            <div class="card-body">
+                                <h5 class="card-title">@ad</h5>
+                                <p class="card-text"><strong>@yapilisEtiketi</strong> @yapilis</p>
+                                <p class="card-text"><strong>@malzemeEtiketi</strong> @malzeme</p>
+
+                                <div class="d-flex justify-content-between">
+                                    <!-- İşlem Butonları -->
+                                    <div>
+                                        <a href="/Tarif/Details/@tarif.Id" class="btn btn-info btn-sm">@detayButon</a>
+                                        <a href="/Tarif/Edit/@tarif.Id" class="btn btn-warning btn-sm">@duzenleButon</a>
+                                        <a href="/Tarif/Delete/@tarif.Id" class="btn btn-danger btn-sm">@silButon</a>
+                                    </div>                                                                        
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div class="alert alert-warning text-center" role="alert">
+        @if (lang == "en")
+        {
+            <span>@bosMesaj <a href="/Tarif/Create" class="alert-link">click here</a>.</span>
+        }
+        else
+        {
+            <span>@bosMesaj <a href="/Tarif/Create" class="alert-link">buraya tıklayın</a>.</span>
+        }
+    </div>
+}
+
+<script>
+    $(document).ready(function () {
+        $('.favori-ekle-btn').click(function (e) {
+            e.preventDefault();
+
+            const btn = $(this);
+            const id = btn.data('id');
+            const isApi = btn.data('isapi');
+
+            $.ajax({
+                url: '/Favori/AddFavorite',
+                type: 'POST',
+                data: { id: id, isApi: isApi },
+                success: function () {
+                    btn.prop('disabled', true).removeClass("btn-outline-success").addClass("btn-success")
+                       .html('<i class="bi bi-check-circle"></i> ✔');
+                },
+                error: function () {
+                    alert("Favorilere eklenirken bir hata oluştu.");
+                }
+            });
+        });
+    });
+</script>

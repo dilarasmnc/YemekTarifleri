@@ -1,0 +1,75 @@
+﻿@page
+@model LoginModel
+@inject IHttpContextAccessor HttpContextAccessor
+
+@{
+    var lang = HttpContextAccessor.HttpContext?.Session.GetString("lang") ?? "tr";
+    ViewData["Title"] = lang == "en" ? "Login" : "Giriş Yap";
+
+    var identifierLabel = lang == "en" ? "Username or Email" : "Kullanıcı Adı veya E-posta";
+    var passwordLabel = lang == "en" ? "Password" : "Şifre";
+    var rememberMeLabel = lang == "en" ? "Remember Me" : "Beni Hatırla";
+    var loginButton = lang == "en" ? "Login" : "Giriş Yap";
+    var registerButton = lang == "en" ? "Register" : "Kayıt Ol";
+    var forgotPassword = lang == "en" ? "Forgot Password?" : "Şifremi Unuttum";
+    var hataIdentifier = lang == "en" ? "Username or Email is required." : "Kullanıcı adı veya e-posta zorunludur.";
+    var hataPassword = lang == "en" ? "Password is required." : "Şifre zorunludur.";
+}
+
+<div class="container d-flex justify-content-center align-items-center" style="height: 80vh;">
+    <div class="card p-4 shadow-lg" style="max-width: 400px; width: 100%;">
+        <div class="card-body">
+            <h3 class="text-center mb-3">🔑 @ViewData["Title"]</h3>
+           
+            <!-- GENEL HATA -->
+            @if (ViewData.ModelState.TryGetValue(string.Empty, out var genel) && genel.Errors.Count > 0)
+            {
+                <div class="alert alert-danger text-center">
+                    @foreach (var err in genel.Errors)
+                    {
+                        <div>@err.ErrorMessage</div>
+                    }
+                </div>
+            }
+           
+            <form method="post">
+                <!-- Identifier -->
+                <div class="mb-3">
+                    <label for="identifier">@identifierLabel</label>
+                    <input asp-for="Input.Identifier" class="form-control" id="identifier" />
+                    @if (ViewData.ModelState.TryGetValue("Input.Identifier", out var idState) && idState.Errors.Count > 0)
+                    {
+                        <span class="text-danger">@hataIdentifier</span>
+                    }
+                </div>
+                <!-- Password -->
+                <div class="mb-3">
+                    <label for="password">@passwordLabel</label>
+                    <input asp-for="Input.Password" type="password" class="form-control" id="password" />
+                    @if (ViewData.ModelState.TryGetValue("Input.Password", out var passState) && passState.Errors.Count > 0)
+                    {
+                        <span class="text-danger">@hataPassword</span>
+                    }
+                </div>
+
+
+
+                <!-- Beni Hatırla -->
+                <div class="mb-3 form-check">
+                    <input asp-for="Input.RememberMe" class="form-check-input" />
+                    <label asp-for="Input.RememberMe" class="form-check-label">@rememberMeLabel</label>
+                </div>
+
+                <!-- Giriş Butonu -->
+                <button type="submit" class="btn btn-primary w-100">@loginButton</button>
+            </form>
+
+            <div class="text-center mt-3">
+                <a asp-page="./Register" class="btn btn-outline-success w-100">📝 @registerButton</a>
+                <a asp-page="./ForgotPassword" class="btn btn-link text-danger">@forgotPassword</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+

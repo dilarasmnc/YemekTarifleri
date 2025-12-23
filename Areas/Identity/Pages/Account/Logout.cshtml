@@ -1,0 +1,29 @@
+﻿@page
+@model LogoutModel
+@inject IHttpContextAccessor HttpContextAccessor
+
+@{
+    var lang = (HttpContextAccessor.HttpContext?.Session.GetString("lang") ?? "tr").ToLower();
+
+    string title = lang == "tr" ? "Çıkış Yap" : "Log out";
+    string logoutButton = lang == "tr" ? "Çıkış Yapmak için tıklayın" : "Click here to Logout";
+    string logoutMessage = lang == "tr" ? "Uygulamadan başarıyla çıkış yaptınız." : "You have successfully logged out of the application.";
+
+    ViewData["Title"] = title;
+}
+
+<header>
+    <h1>@title</h1>
+    @{
+        if (User.Identity?.IsAuthenticated ?? false)
+        {
+            <form class="form-inline" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Page("/", new { area = "" })" method="post">
+                <button type="submit" class="nav-link btn btn-link text-dark">@logoutButton</button>
+            </form>
+        }
+        else
+        {
+            <p>@logoutMessage</p>
+        }
+    }
+</header>

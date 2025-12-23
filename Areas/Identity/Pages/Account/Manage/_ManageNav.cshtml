@@ -1,0 +1,29 @@
+@inject IHttpContextAccessor HttpContextAccessor
+@inject SignInManager<IdentityUser> SignInManager
+
+@{
+    var lang = HttpContextAccessor.HttpContext?.Session.GetString("lang") ?? "tr";
+
+    var profil = lang == "en" ? "Profile" : "Profilim";
+    var email = lang == "en" ? "Email" : "E-posta";
+    var changePassword = lang == "en" ? "Change Password" : "Þifre Deðiþtir";
+    var externalLogins = lang == "en" ? "External Logins" : "Harici Giriþler";
+}
+
+<div class="manage-nav list-group">
+    <a class="list-group-item list-group-item-action @ManageNavPages.IndexNavClass(ViewContext)" asp-page="./Index">
+        <i class="bi bi-person me-2"></i> @profil
+    </a>
+    <a class="list-group-item list-group-item-action @ManageNavPages.EmailNavClass(ViewContext)" asp-page="./Email">
+        <i class="bi bi-envelope me-2"></i> @email
+    </a>
+    <a class="list-group-item list-group-item-action @ManageNavPages.ChangePasswordNavClass(ViewContext)" asp-page="./ChangePassword">
+        <i class="bi bi-key me-2"></i> @changePassword
+    </a>
+    @if ((await SignInManager.GetExternalAuthenticationSchemesAsync()).Any())
+    {
+        <a class="list-group-item list-group-item-action @ManageNavPages.ExternalLoginsNavClass(ViewContext)" asp-page="./ExternalLogins">
+            <i class="bi bi-box-arrow-in-right me-2"></i> @externalLogins
+        </a>
+    }
+</div>

@@ -1,0 +1,44 @@
+﻿@page
+@model IndexModel
+@inject IHttpContextAccessor HttpContextAccessor
+
+@{
+    var lang = HttpContextAccessor.HttpContext?.Session.GetString("lang") ?? "tr";
+
+    ViewData["Title"] = lang == "tr" ? "Profil" : "Profile";
+    ViewData["ActivePage"] = ManageNavPages.Index;
+
+    string heading = lang == "tr" ? "Profil Bilgileri" : "Profile Information";
+    string usernameLabel = lang == "tr" ? "Kullanıcı Adı" : "Username";
+    string phoneLabel = lang == "tr" ? "Telefon Numarası" : "Phone Number";
+    string saveButton = lang == "tr" ? "Kaydet" : "Save";
+}
+
+<h3>@heading</h3>
+<partial name="_StatusMessage" for="StatusMessage" />
+
+<div class="row">
+    <div class="col-md-6">
+        <form id="profile-form" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+
+            <div class="form-floating mb-3">
+                <input asp-for="Username" class="form-control" placeholder="@usernameLabel" disabled />
+                <label asp-for="Username" class="form-label">@usernameLabel</label>
+            </div>
+
+            <div class="form-floating mb-3">
+                <input asp-for="Input.PhoneNumber" class="form-control"/>
+                <label asp-for="Input.PhoneNumber">@phoneLabel</label>
+                <span asp-validation-for="Input.PhoneNumber" class="text-danger"></span>
+            </div>
+
+            <button id="update-profile-button" type="submit" class="w-100 btn btn-lg btn-custom-red">@saveButton</button>
+
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

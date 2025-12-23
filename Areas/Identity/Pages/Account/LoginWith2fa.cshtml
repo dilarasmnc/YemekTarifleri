@@ -1,0 +1,57 @@
+﻿@page
+@model LoginWith2faModel
+@inject IHttpContextAccessor HttpContextAccessor
+
+@{
+    var lang = (HttpContextAccessor.HttpContext?.Session.GetString("lang") ?? "tr").ToLower();
+
+    string title = lang == "tr" ? "İki Faktörlü Kimlik Doğrulama" : "Two-factor authentication";
+    string description = lang == "tr"
+        ? "Girişiniz bir kimlik doğrulayıcı uygulama ile korunuyor. Aşağıya doğrulama kodunuzu girin."
+        : "Your login is protected with an authenticator app. Enter your authenticator code below.";
+    string codeLabel = lang == "tr" ? "Doğrulama Kodu" : "Authenticator Code";
+    string rememberDevice = lang == "tr" ? "Bu cihazı hatırla" : "Remember this device";
+    string loginButton = lang == "tr" ? "Giriş Yap" : "Log in";
+    string recoveryText = lang == "tr"
+        ? "Kimlik doğrulama cihazınıza erişiminiz yok mu? Kurtarma koduyla giriş yapabilirsiniz."
+        : "Don't have access to your authenticator device? You can log in with a recovery code.";
+
+    ViewData["Title"] = title;
+}
+
+<h1>@title</h1>
+<hr />
+<p>@description</p>
+
+<div class="row">
+    <div class="col-md-4">
+        <form method="post" asp-route-returnUrl="@Model.ReturnUrl">
+            <input asp-for="RememberMe" type="hidden" />
+            <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+            <div class="form-floating mb-3">
+                <input asp-for="Input.TwoFactorCode" class="form-control" autocomplete="off" />
+                <label asp-for="Input.TwoFactorCode" class="form-label">@codeLabel</label>
+                <span asp-validation-for="Input.TwoFactorCode" class="text-danger"></span>
+            </div>
+            <div class="checkbox mb-3">
+                <label asp-for="Input.RememberMachine" class="form-label">
+                    <input asp-for="Input.RememberMachine" />
+                    @rememberDevice
+                </label>
+            </div>
+            <div>
+                <button type="submit" class="w-100 btn btn-lg btn-primary">@loginButton</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<p>
+    <a id="recovery-code-login" asp-page="./LoginWithRecoveryCode" asp-route-returnUrl="@Model.ReturnUrl">
+        @recoveryText
+    </a>
+</p>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

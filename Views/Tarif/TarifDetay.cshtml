@@ -1,0 +1,104 @@
+﻿@model System.Text.Json.JsonElement
+@using System.Text.Json
+
+@{
+    var lang = Context.Session.GetString("lang") ?? "tr";
+
+    ViewData["Title"] = lang == "en" ? "Recipe Detail" : "Tarif Detayı";
+
+    bool isFromUser = ViewBag.Resim != null && ViewBag.Bolge != null && ViewBag.Kategori != null;
+
+    string ad = lang == "tr" ? ViewBag.Ad : ViewBag.CevirilenAd ?? ViewBag.Ad;
+    string talimatlar = ViewBag.Talimatlar ?? "-";
+    string kategori = ViewBag.Kategori;
+    string bolge = ViewBag.Bolge;
+    string resim = ViewBag.Resim;
+
+    // İlk olarak id'yi ViewBag'den al
+    string id = ViewBag.TarifId ?? "";
+
+    // Eğer API tarifiyse, Model'den verileri al
+    if (!isFromUser && Model.ValueKind != JsonValueKind.Undefined)
+    {
+        ad ??= Model.GetProperty("strMeal").GetString();
+        talimatlar ??= Model.GetProperty("strInstructions").GetString();
+        kategori ??= Model.GetProperty("strCategory").GetString();
+        bolge ??= Model.GetProperty("strArea").GetString();
+        resim ??= Model.GetProperty("strMealThumb").GetString();
+        id = Model.GetProperty("idMeal").GetString(); // 🔥 Gerçek API id'si buradan geliyor
+    }
+
+    
+
+    var malzemeler = ViewBag.Malzemeler as List<YemekTarifleri.Models.CeviriliMalzeme>;
+
+    var kategoriEtiketi = lang == "en" ? "Category" : "Kategori";
+    var bolgeEtiketi = lang == "en" ? "Submitted by" : "Ekleyen Kullanıcı";
+    var talimatlarEtiketi = lang == "en" ? "Instructions" : "Talimatlar";
+    var malzemeBaslik = lang == "en" ? "Ingredients and Measures" : "Malzemeler ve Ölçüleri";
+    var favoriEkleButon = lang == "en" ? "Add to Favorites" : "Favorilere Ekle";
+    
+}
+
+<div class="container mt-4">
+    <div class="row align-items-start">
+        <!-- Resim -->
+        <div class="col-md-6">
+            <img src="@resim" alt="@ad" class="img-fluid rounded shadow-sm w-100 mb-4" style="max-height: 400px; object-fit: cover;" />
+        </div>
+
+        <!-- Tarif Bilgileri -->
+        <div class="col-md-6">
+            <h2 class="mb-3">@ad</h2>
+            <p><strong>@kategoriEtiketi:</strong> @kategori</p>
+            <p><strong>@bolgeEtiketi:</strong> @bolge</p>
+
+            <h5 class="mt-4">@talimatlarEtiketi:</h5>
+            <div class="talimatlar border p-3 rounded" style="white-space: pre-wrap;">@talimatlar</div>
+
+            
+        </div>
+    </div>
+
+    <!-- Malzemeler -->
+    <div class="mt-5">
+        <h4>@malzemeBaslik:</h4>
+        <ul class="list-group">
+            @if (malzemeler != null && malzemeler.Count > 0)
+            {
+                foreach (var malzeme in malzemeler)
+                {
+                    <li class="list-group-item">
+                        <strong>@malzeme.Malzeme</strong>: @malzeme.Olcu
+                    </li>
+                }
+            }
+            else if (!isFromUser && Model.ValueKind != JsonValueKind.Undefined)
+            {
+                for (int i = 1; i <= 20; i++)
+                {
+                    var ingredientKey = $"strIngredient{i}";
+                    var measureKey = $"strMeasure{i}";
+
+                    var ingredient = Model.GetProperty(ingredientKey).GetString();
+                    var measure = Model.GetProperty(measureKey).GetString();
+
+                    if (!string.IsNullOrWhiteSpace(ingredient) && ingredient.ToLower() != "null")
+                    {
+                        <li class="list-group-item">
+                            <strong>@ingredient</strong>: @measure
+                        </li>
+                    }
+                }
+            }
+            else
+            {
+                <li class="list-group-item text-muted">@((lang == "en") ? "No ingredients listed." : "Malzeme bilgisi girilmemiş.")</li>
+            }
+        </ul>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+}

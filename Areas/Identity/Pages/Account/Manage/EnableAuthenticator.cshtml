@@ -1,0 +1,67 @@
+﻿@page
+@model EnableAuthenticatorModel
+@inject IHttpContextAccessor HttpContextAccessor
+
+@{
+    var lang = HttpContextAccessor.HttpContext?.Session.GetString("lang") ?? "tr";
+
+    ViewData["Title"] = lang == "tr" ? "Kimlik Doğrulama Uygulamasını Yapılandır" : "Configure authenticator app";
+    ViewData["ActivePage"] = ManageNavPages.TwoFactorAuthentication;
+
+    string instruction = lang == "tr" ? "Bir kimlik doğrulama uygulaması kullanmak için aşağıdaki adımları izleyin:" : "To use an authenticator app go through the following steps:";
+    string step1 = lang == "tr"
+        ? "Microsoft Authenticator (Android, iOS) veya Google Authenticator (Android, iOS) gibi bir iki faktörlü kimlik doğrulama uygulaması indirin."
+        : "Download a two-factor authenticator app like Microsoft Authenticator for Android and iOS or Google Authenticator for Android and iOS.";
+    string step2 = lang == "tr"
+        ? $"QR kodunu tarayın veya bu anahtarı <kbd>{Model.SharedKey}</kbd> kimlik doğrulama uygulamanıza girin. Boşluklar ve büyük/küçük harf farkı önemli değildir."
+        : $"Scan the QR Code or enter this key <kbd>{Model.SharedKey}</kbd> into your two factor authenticator app. Spaces and casing do not matter.";
+    string qrHint = lang == "tr"
+        ? "QR kodu oluşturmayı nasıl etkinleştireceğinizi öğrenin"
+        : "Learn how to enable QR code generation";
+    string step3 = lang == "tr"
+        ? "QR kodunu taradıktan veya yukarıdaki anahtarı girdikten sonra, kimlik doğrulama uygulamanız size benzersiz bir kod sağlayacaktır. Aşağıdaki kutuya bu kodu girin."
+        : "Once you have scanned the QR code or input the key above, your two factor authentication app will provide you with a unique code. Enter the code in the confirmation box below.";
+    string codePlaceholder = lang == "tr" ? "Lütfen kodu girin." : "Please enter the code.";
+    string verifyButton = lang == "tr" ? "Doğrula" : "Verify";
+    string codeLabel = lang == "tr" ? "Doğrulama Kodu" : "Verification Code";
+}
+
+<partial name="_StatusMessage" for="StatusMessage" />
+<h3>@ViewData["Title"]</h3>
+
+<div>
+    <p>@instruction</p>
+    <ol class="list">
+        <li>
+            <p>@step1</p>
+        </li>
+        <li>
+            <p>@step2</p>
+            <div class="alert alert-info">
+                <a href="https://go.microsoft.com/fwlink/?Linkid=852423">@qrHint</a>
+            </div>
+            <div id="qrCode"></div>
+            <div id="qrCodeData" data-url="@Model.AuthenticatorUri"></div>
+        </li>
+        <li>
+            <p>@step3</p>
+            <div class="row">
+                <div class="col-md-6">
+                    <form id="send-code" method="post">
+                        <div class="form-floating mb-3">
+                            <input asp-for="Input.Code" class="form-control" autocomplete="off" placeholder="@codePlaceholder" />
+                            <label asp-for="Input.Code" class="control-label form-label">@codeLabel</label>
+                            <span asp-validation-for="Input.Code" class="text-danger"></span>
+                        </div>
+                        <button type="submit" class="w-100 btn btn-lg btn-primary">@verifyButton</button>
+                        <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+                    </form>
+                </div>
+            </div>
+        </li>
+    </ol>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

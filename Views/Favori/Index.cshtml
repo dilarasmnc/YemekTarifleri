@@ -1,0 +1,82 @@
+@model IEnumerable<(string Id, string Ad, string CevirilenAd, string Kategori, string CevirilenKategori, string ImageUrl, string OlusturanKullaniciAdi, bool IsApiTarifi)>
+
+@{
+    var lang = Context.Session.GetString("lang") ?? "tr";
+    ViewData["Title"] = lang == "en" ? "My Favorites" : "Favorilerim";
+
+    var kategoriBaslik = lang == "en" ? "Categories" : "Kategoriler";
+    var ekleyenMetni = lang == "en" ? "Added by:" : "Ekleyen:";
+    var detayMetni = lang == "en" ? "Detail" : "Detay";
+    var favoridenKaldirButon = lang == "en" ? "Remove from Favorites" : "Favorilerden Kaldır";
+    var tarifYokUyari = lang == "en" ? "No favorites found." : "Favori tarif bulunamadı.";
+    var anaBaslik = lang == "en" ? "My Favorite Recipes" : "Favori Tariflerim";
+}
+
+<div class="row">
+    <div class="col-md-12">
+        <h2 class="text-center mb-4">
+            <i class="bi bi-heart-fill"></i> @anaBaslik
+        </h2>
+
+        <div class="row">
+            @if (Model != null && Model.Any())
+            {
+                @foreach (var meal in Model)
+                {
+                    var ad = lang == "tr" ? meal.CevirilenAd ?? meal.Ad : meal.Ad;
+                    var kategori = lang == "tr" ? meal.CevirilenKategori ?? meal.Kategori : meal.Kategori;
+
+                    <div class="col-md-4 mb-4">
+                        <div class="card shadow-sm h-100">
+                            <img src="@meal.ImageUrl" alt="@ad" class="card-img-top" style="height: 200px; object-fit: cover;" />
+
+                            <div class="card-body d-flex flex-column justify-content-between">
+                                <div>
+                                    <h5 class="card-title">@ad</h5>
+                                    <p class="card-text">
+                                        <strong>@kategoriBaslik:</strong> @kategori <br />
+                                        <strong>@ekleyenMetni</strong> @(string.IsNullOrWhiteSpace(meal.OlusturanKullaniciAdi) ? "TheMealDB" : meal.OlusturanKullaniciAdi)
+                                    </p>
+                                </div>
+
+                                <div class="d-flex justify-content-between">
+                                    <!-- Detay Butonu -->
+                                    <a asp-controller="Tarif" asp-action="TarifDetay" asp-route-id="@meal.Id" class="btn btn-info">
+                                        <i class="bi bi-info-circle"></i> @detayMetni
+                                    </a>
+
+                                    <!-- Favoriden Kaldır Butonu -->
+                                    <form method="post" asp-controller="Favori" asp-action="RemoveFavorite">
+                                        @if (meal.IsApiTarifi)
+                                        {
+                                            <input type="hidden" name="apiTarifId" value="@meal.Id" />
+                                        }
+                                        else
+                                        {
+                                            <input type="hidden" name="tarifId" value="@meal.Id" />
+                                        }
+                                        <button type="submit" class="btn btn-outline-danger">
+                                            <i class="bi bi-x-circle"></i> @favoridenKaldirButon
+                                        </button>
+                                    </form>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                }
+
+            }
+            else
+            {
+                <div class="alert alert-warning text-center">
+                    @tarifYokUyari
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+}

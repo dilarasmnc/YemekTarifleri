@@ -1,0 +1,23 @@
+@{
+    var lang = Context.Session.GetString("lang") ?? "tr";
+
+    ViewData["Title"] = lang == "en" ? "Admin Panel" : "Admin Paneli";
+
+    var baslik = lang == "en" ? "🔧 Admin Panel" : "🔧 Admin Paneli";
+    var aciklama = lang == "en"
+        ? "From here, you can manage users and recipes."
+        : "Buradan kullanıcıları ve tarifleri yönetebilirsiniz.";
+
+    var kullaniciYonet = lang == "en" ? "👤 Manage Users" : "👤 Kullanıcıları Yönet";
+    var tarifYonet = lang == "en" ? "📜 Manage Recipes" : "📜 Tarifleri Yönet";
+}
+
+<div class="container mt-4">
+    <h2>@baslik</h2>
+    <p>@aciklama</p>
+
+    <div class="list-group">
+        <a href="/Admin/KullaniciListesi" class="list-group-item list-group-item-action">@kullaniciYonet</a>
+        <a href="/Admin/TarifListesi" class="list-group-item list-group-item-action">@tarifYonet</a>
+    </div>
+</div>

@@ -1,0 +1,48 @@
+@model YemekTarifleri.Models.FavoriTarif
+
+@{
+    Layout = null;
+    var lang = Context.Session.GetString("lang") ?? "tr";
+
+    var sayfaBaslik = lang == "en" ? "Favorite Recipe Details" : "Favori Tarif Detaylarý";
+    var kullanici = lang == "en" ? "User ID" : "Kullanýcý ID";
+    var tarif = lang == "en" ? "Recipe" : "Tarif";
+    var duzenle = lang == "en" ? "Edit" : "Düzenle";
+    var geri = lang == "en" ? "Back to List" : "Listeye Dön";
+}
+
+<!DOCTYPE html>
+
+<html lang="@lang">
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <title>@sayfaBaslik</title>
+</head>
+<body>
+
+    <div>
+        <h4>@sayfaBaslik</h4>
+        <hr />
+        <dl class="row">
+            <dt class="col-sm-2">
+                @kullanici
+            </dt>
+            <dd class="col-sm-10">
+                @Html.DisplayFor(model => model.UserId)
+            </dd>
+            <dt class="col-sm-2">
+                @tarif
+            </dt>
+            <dd class="col-sm-10">
+                @Html.DisplayFor(model => model.Tarif.Ad)
+            </dd>
+        </dl>
+    </div>
+
+    <div>
+        <a asp-action="Edit" asp-route-id="@Model?.Id">@duzenle</a> |
+        <a asp-action="Index">@geri</a>
+    </div>
+
+</body>
+</html>
